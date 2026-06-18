@@ -1,0 +1,110 @@
+{
+  "global": {
+    "codegraph": {
+      "description": "Code intelligence knowledge graph",
+      "accessible_by": [
+        "claude"
+      ],
+      "tools": [
+        "codegraph_explore",
+        "codegraph_search",
+        "codegraph_callers",
+        "codegraph_callees",
+        "codegraph_impact"
+      ],
+      "maintained_by": "claude"
+    }
+  },
+  "private": {
+    "claude": {
+      "agent": {
+        "description": "子代理生成与并行任务调度",
+        "added": "2026-06-18",
+        "tools": ["Agent"],
+        "maintained_by": "claude:scheduler"
+      },
+      "skill": {
+        "description": "Skill 分发引擎",
+        "added": "2026-06-18",
+        "tools": ["Skill"],
+        "maintained_by": "claude:scheduler"
+      },
+      "workflow": {
+        "description": "多Agent工作流编排",
+        "added": "2026-06-18",
+        "tools": ["Workflow"],
+        "maintained_by": "claude:architect"
+      },
+      "bash": {
+        "description": "终端命令执行",
+        "added": "2026-06-18",
+        "tools": ["Bash"],
+        "maintained_by": "claude:backend-dev"
+      },
+      "file_ops": {
+        "description": "文件读写编辑搜索",
+        "added": "2026-06-18",
+        "tools": ["Read", "Write", "Edit", "Glob", "Grep"],
+        "maintained_by": "claude:backend-dev"
+      },
+      "web": {
+        "description": "网页抓取与搜索",
+        "added": "2026-06-18",
+        "tools": ["WebFetch", "WebSearch"],
+        "maintained_by": "claude:architect"
+      },
+      "todo": {
+        "description": "任务追踪",
+        "added": "2026-06-18",
+        "tools": ["TodoWrite"],
+        "maintained_by": "claude:scheduler"
+      }
+    },
+    "trae": {
+      "web_search": {
+        "description": "联网搜索",
+        "added": "2026-06-18"
+      },
+      "browser_preview": {
+        "description": "浏览器预览",
+        "added": "2026-06-18"
+      },
+      "terminal": {
+        "description": "终端执行",
+        "added": "2026-06-18"
+      }
+    },
+    "trae-work": {
+      "obsidian": {
+        "description": "Obsidian vault access",
+        "added": "2026-06-18"
+      },
+      "cron": {
+        "description": "定时任务调度",
+        "added": "2026-06-18"
+      },
+      "browser_preview": {
+        "description": "网页操作",
+        "added": "2026-06-18"
+      }
+    },
+    "workbuddy": {
+      "qq": {
+        "description": "QQ messaging",
+        "added": "2026-06-18"
+      },
+      "wechat": {
+        "description": "微信 messaging",
+        "added": "2026-06-18"
+      },
+      "feishu": {
+        "description": "飞书 messaging",
+        "added": "2026-06-18"
+      },
+      "office_suite": {
+        "description": "办公生态整合",
+        "added": "2026-06-18"
+      }
+    }
+  }
+}

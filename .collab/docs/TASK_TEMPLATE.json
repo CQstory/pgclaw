@@ -1,0 +1,15 @@
+{
+  "id": "YYYYMMDD-NNN-short-slug",
+  "title": "任务标题",
+  "description": "详细描述",
+  "status": "pending",
+  "priority": 2,
+  "author": { "team": "起草者team", "member": "起草者member" },
+  "assignee": null,
+  "reviewer": null,
+  "created": "ISO8601-timestamp",
+  "deadline": "ISO8601-timestamp",
+  "tags": ["tag1", "tag2"],
+  "context": {},
+  "history": []
+}

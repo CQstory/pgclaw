@@ -1,0 +1,94 @@
+{
+  "claude": {
+    "description": "主力开发引擎 + 总调度",
+    "members": [
+      {
+        "id": "architect",
+        "role": "架构设计 + 任务调度"
+      },
+      {
+        "id": "backend-dev",
+        "role": "后端/业务逻辑开发"
+      },
+      {
+        "id": "reviewer",
+        "role": "任务审核"
+      },
+      {
+        "id": "scheduler",
+        "role": "Skill 分发"
+      },
+      {
+        "id": "dashboard-builder",
+        "role": "Dashboard 大改"
+      }
+    ]
+  },
+  "trae": {
+    "description": "前端UI + Git管理 + 预览",
+    "members": [
+      {
+        "id": "ui-dev",
+        "role": "前端/小程序 UI 开发"
+      },
+      {
+        "id": "git-mgr",
+        "role": "Git 分支/提交管理"
+      },
+      {
+        "id": "web-searcher",
+        "role": "联网搜索"
+      },
+      {
+        "id": "previewer",
+        "role": "浏览器预览+终端"
+      }
+    ]
+  },
+  "trae-work": {
+    "description": "运维中枢",
+    "members": [
+      {
+        "id": "task-triager",
+        "role": "任务初分配"
+      },
+      {
+        "id": "cron-runner",
+        "role": "定时任务执行"
+      },
+      {
+        "id": "dashboard-updater",
+        "role": "Dashboard 增量刷新"
+      },
+      {
+        "id": "monitor",
+        "role": "用户操作监测+汇报"
+      },
+      {
+        "id": "obsidian-keeper",
+        "role": "Obsidian 知识库同步"
+      }
+    ]
+  },
+  "workbuddy": {
+    "description": "办公汇报 + 多端分发",
+    "members": [
+      {
+        "id": "qq-reporter",
+        "role": "QQ 消息推送"
+      },
+      {
+        "id": "wechat-reporter",
+        "role": "微信消息推送"
+      },
+      {
+        "id": "feishu-reporter",
+        "role": "飞书消息推送"
+      },
+      {
+        "id": "summarizer",
+        "role": "总结报告生成"
+      }
+    ]
+  }
+}

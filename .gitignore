@@ -1,0 +1,8 @@
+# Collaboration system — runtime state (not for git)
+.collab/tasks/
+.collab/logs/
+.collab/reports/
+.collab/dashboard-data.js
+
+# Superpowers brainstorming artifacts
+.superpowers/

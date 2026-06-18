@@ -1,0 +1,21 @@
+{
+  "claude": {
+    "task-review": "claude/task-review.md",
+    "dashboard-rebuild": "claude/dashboard-rebuild.md"
+  },
+  "trae": {
+    "frontend-build": "trae/frontend-build.md",
+    "git-manage": "trae/git-manage.md"
+  },
+  "trae-work": {
+    "task-triage": "trae-work/task-triage.md",
+    "dashboard-incremental": "trae-work/dashboard-incremental.md",
+    "monitor-user-actions": "trae-work/monitor-user-actions.md",
+    "obsidian-sync": "trae-work/obsidian-sync.md"
+  },
+  "workbuddy": {
+    "report-generate": "workbuddy/report-generate.md",
+    "office-distribute": "workbuddy/office-distribute.md"
+  },
+  "shared": {}
+}
