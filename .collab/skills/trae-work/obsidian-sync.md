@@ -3,11 +3,11 @@
 **team:** trae-work
 **member:** obsidian-keeper
 **trigger:** cron:10min
-**description:** Sync collaboration system knowledge to Obsidian vault - task summaries, decision records, knowledge base updates
+**description:** 同步协作系统的知识到 Obsidian vault — 任务摘要、决策记录、知识库更新
 
 ## Preconditions
 - Trae Work has obsidian-cli and obsidian-markdown tools available
-- Obsidian vault path is configured (check `.collab/mcp-registry.json` -> `private.trae-work.obsidian-cli`)
+- Obsidian vault path is configured (check `.collab/mcp-registry.json` → `private.trae-work.obsidian-cli`)
 
 ## Instructions
 
@@ -15,22 +15,22 @@
 Scan all task files across `.collab/tasks/` subdirectories.
 Generate Obsidian note `.collab/reports/obsidian/task-summary-{date}.md`:
 ```markdown
-# Task Summary - {{date}}
+# 任务摘要 — {{date}}
 
-## In Progress
-- [ ] {{task.title}} [P{{task.priority}}] -> {{task.assignee.team}}:{{task.assignee.member}}
+## 进行中
+- [ ] {{task.title}} [P{{task.priority}}] → {{task.assignee.team}}:{{task.assignee.member}}
 
-## Pending Review
-- [ ] {{task.title}} - completed, waiting for user review
+## 待确认
+- [ ] {{task.title}} — completed, waiting for user review
 
-## Confirmed
-- [x] {{task.title}} - confirmed at {{time}}
+## 已确认
+- [x] {{task.title}} — confirmed at {{time}}
 ```
 
 ### 2. Generate decision log
 Extract decisions from task history:
 - Tasks with `to_status: "confirmed"` or `to_status: "rejected"` with `by: "user"`
-- Format: `- {{time}}: {{task.title}} - {{decision}}`
+- Format: `- {{time}}: {{task.title}} — {{decision}}`
 
 ### 3. Sync to Obsidian
 Use obsidian-cli and obsidian-markdown to write notes to the configured vault.

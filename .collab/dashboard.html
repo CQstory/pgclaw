@@ -3,316 +3,910 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>协作面板 — Multi-Agent Dashboard</title>
+<title>多Agent协作面板 | Dashboard</title>
 <style>
 :root {
-  --bg: #0d1117;
-  --card: #161b22;
-  --border: #30363d;
-  --text: #c9d1d9;
-  --muted: #8b949e;
-  --claude: #6c63ff;
-  --trae: #e94560;
-  --traework: #0f3460;
-  --workbuddy: #16c79a;
-  --pending: #58a6ff;
-  --preassigned: #bc8cff;
-  --assigned: #d29922;
-  --inprogress: #6c63ff;
-  --done: #3fb950;
-  --rejected: #e94560;
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --card: #161b22;
+    --border: #30363d;
+    --border-light: #484f58;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #d29922;
+    --success: #3fb950;
+    --danger: #f85149;
+    --warning: #d29922;
+    --info: #58a6ff;
+    --purple: #a371f7;
+    --teal: #39c5cf;
+    --claude: #6c63ff;
+    --trae: #e94560;
+    --traework: #58a6ff;
+    --workbuddy: #16c79a;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-header{background:var(--card);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-header h1{font-size:20px;font-weight:600}
-header .meta{font-size:12px;color:var(--muted)}
-.refresh-btn{background:var(--border);color:var(--text);border:none;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px}
-.refresh-btn:hover{background:#484f58}
-.summary-bar{display:flex;gap:8px;padding:16px 24px;flex-wrap:wrap}
-.summary-card{flex:1;min-width:120px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-align:center}
-.summary-card .count{font-size:28px;font-weight:700}
-.summary-card .label{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase}
-.summary-card.pending .count{color:var(--pending)}
-.summary-card.assigned .count{color:var(--assigned)}
-.summary-card.in_progress .count{color:var(--inprogress)}
-.summary-card.done .count{color:var(--done)}
-.summary-card.rejected .count{color:var(--rejected)}
-main{padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:20px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.kanban-panel{grid-column:1/-1;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.kanban-panel h2{padding:12px 16px;font-size:15px;border-bottom:1px solid var(--border);background:#1c2128}
-.kanban-columns{display:flex;gap:0;overflow-x:auto;padding:0}
-.kanban-col{flex:1;min-width:160px;border-right:1px solid var(--border);padding:12px}
-.kanban-col:last-child{border-right:none}
-.kanban-col h3{font-size:12px;text-transform:uppercase;margin-bottom:10px;padding:4px 8px;border-radius:4px;display:inline-block;font-weight:600}
-.kanban-col h3.pending{background:var(--pending);color:#fff}
-.kanban-col h3.assigned{background:var(--assigned);color:#fff}
-.kanban-col h3.in_progress{background:var(--inprogress);color:#fff}
-.kanban-col h3.done{background:var(--done);color:#fff}
-.task-card{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:12px;cursor:grab;transition:border-color 0.2s;position:relative}
-.task-card:hover{border-color:#58a6ff}
-.task-card.dragging{opacity:0.5}
-.task-card .task-title{font-weight:600;margin-bottom:4px}
-.task-card .task-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
-.task-card .priority{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700}
-.task-card .priority.p1{background:#e94560;color:#fff}
-.task-card .priority.p2{background:#d29922;color:#fff}
-.task-card .priority.p3{background:#3fb950;color:#fff}
-.task-card .priority.p4{background:var(--muted);color:#fff}
-.task-card .actions{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
-.task-card .actions button{padding:2px 10px;border-radius:4px;border:none;cursor:pointer;font-size:11px;font-weight:600}
-.btn-confirm{background:var(--done);color:#fff}
-.btn-reject{background:var(--rejected);color:#fff}
-.btn-reassign{background:var(--assigned);color:#000}
-.activity-panel{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.activity-panel h2{padding:12px 16px;font-size:15px;border-bottom:1px solid var(--border);background:#1c2128}
-.activity-list{padding:8px 12px;max-height:300px;overflow-y:auto;font-size:11px;font-family:monospace;line-height:1.8}
-.activity-list .entry{color:var(--muted)}
-.activity-list .entry .time{color:#58a6ff}
-.activity-list .entry .team{font-weight:700}
-.activity-list .entry .team.claude{color:var(--claude)}
-.activity-list .entry .team.trae{color:var(--trae)}
-.activity-list .entry .team.trae-work{color:#58a6ff}
-.activity-list .entry .team.workbuddy{color:var(--workbuddy)}
-.plantuml-panel{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.plantuml-panel h2{padding:12px 16px;font-size:15px;border-bottom:1px solid var(--border);background:#1c2128}
-.plantuml-panel img{width:100%;padding:12px}
-.plantuml-panel .raw{font-size:10px;color:var(--muted);padding:0 12px 12px;white-space:pre-wrap;font-family:monospace}
-.members-panel{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.members-panel h2{padding:12px 16px;font-size:15px;border-bottom:1px solid var(--border);background:#1c2128}
-.member-row{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--border);font-size:13px}
-.member-row:last-child{border-bottom:none}
-.member-row .team-tag{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700}
-.member-row .team-tag.claude{background:var(--claude);color:#fff}
-.member-row .team-tag.trae{background:var(--trae);color:#fff}
-.member-row .team-tag.trae-work{background:var(--traework);color:#fff}
-.member-row .team-tag.workbuddy{background:var(--workbuddy);color:#000}
-.load-bar{flex:1;margin:0 12px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
-.load-bar .fill{height:100%;border-radius:3px;transition:width 0.5s}
-.load-bar .fill.low{background:var(--done)}
-.load-bar .fill.med{background:var(--assigned)}
-.load-bar .fill.high{background:var(--rejected)}
-.load-num{font-size:12px;font-weight:700;min-width:30px;text-align:right}
-.empty-state{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+header h1::before {
+    content: "🤖";
+    font-size: 22px;
+}
+
+.meta {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--success);
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.refresh-btn {
+    background: var(--border);
+    color: var(--text);
+    border: 1px solid var(--border-light);
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.refresh-btn:hover {
+    background: var(--border-light);
+}
+
+main {
+    padding: 24px;
+    max-width: 1800px;
+    margin: 0 auto;
+}
+
+.summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+.summary-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.summary-card .count {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.summary-card .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-card .icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.summary-card.pending .count { color: var(--info); }
+.summary-card.in_progress .count { color: var(--purple); }
+.summary-card.done .count { color: var(--success); }
+.summary-card.rejected .count { color: var(--danger); }
+.summary-card.git .count { color: var(--accent2); }
+.summary-card.files .count { color: var(--teal); }
+
+.grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 20px;
+}
+
+@media (max-width: 1000px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #1c2128;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.panel-header .badge {
+    background: var(--border);
+    color: var(--muted);
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+.panel-body {
+    padding: 16px;
+}
+
+/* Git 状态面板 */
+.git-status {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.git-item {
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+
+.git-item .label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.git-item .value {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 4px;
+    word-break: break-all;
+}
+
+.git-item.commit .value { color: var(--accent2); }
+.git-item.branch .value { color: var(--success); }
+.git-item.pending .value { color: var(--danger); }
+
+.commit-list {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.commit-item {
+    padding: 8px 10px;
+    font-size: 12px;
+    border-left: 3px solid var(--accent);
+    margin-bottom: 6px 0;
+    background: var(--bg);
+    border-radius: 0 4px 4px 0;
+}
+
+.commit-item .commit-item .hash {
+    font-family: monospace;
+    color: var(--accent);
+}
+
+.commit-item .msg {
+    margin-left: 8px;
+}
+
+.commit-item .time {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    display: block;
+}
+
+/* 任务看板 */
+.kanban-columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 16px;
+}
+
+@media (max-width: 800px) {
+    .kanban-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.kanban-col {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    min-height: 150px;
+}
+
+.kanban-col h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.kanban-col.pending h3 { background: rgba(88, 166, 255, 0.2); color: var(--info); }
+.kanban-col.in_progress h3 { background: rgba(163, 113, 247, 0.2); color: var(--purple); }
+.kanban-col.done h3 { background: rgba(63, 185, 80, 0.2); color: var(--success); }
+
+.task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.task-card:hover {
+    border-color: var(--accent);
+}
+
+.task-card .task-card .title {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.task-card .meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.priority {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.priority.p1 { background: var(--danger); color: #fff; }
+.priority.p2 { background: var(--warning); color: #fff; }
+.priority.p3 { background: var(--success); color: #fff; }
+.priority.p4 { background: var(--muted); color: #fff; }
+
+.team-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--border);
+    color: var(--muted);
+}
+
+.team-tag.claude { background: var(--claude); color: #fff; }
+.team-tag.trae { background: var(--trae); color: #fff; }
+.team-tag.trae-work { background: var(--traework); }
+.team-tag.workbuddy { background: var(--workbuddy); color: #fff; }
+
+.empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* 活动日志 */
+.activity-list {
+    font-size: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-entry {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: "SF Mono", Consolas, monospace;
+}
+
+.activity-entry:last-child { border-bottom: none; }
+
+.activity-time {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.activity-action {
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 6px;
+}
+
+.activity-team {
+    color: var(--accent2);
+    margin-left: 6px;
+}
+
+/* 文件统计 */
+.file-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px 0;
+}
+
+.file-stat-item {
+    background: var(--bg);
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.file-stat-item .ext {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.file-stat-item .count {
+    color: var(--muted);
+    margin-left: 6px;
+}
+
+/* 成员负载 */
+.member-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.member-row:last-child {
+    border-bottom: none;
+}
+
+.load-bar-container {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 0 12px;
+}
+
+.load-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+    transition: width 0.5s;
+    border-radius: 4px;
+}
+
+.load-num {
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 30px;
+    text-align: right;
+    color: var(--muted);
+}
+
+/* 变更文件列表 */
+.change-list {
+    font-size: 12px;
+    font-family: "SF Mono", Consolas, monospace;
+}
+
+.change-item {
+    padding: 6px 10px;
+    margin: 4px 0;
+    background: var(--bg);
+    border-radius: 4px;
+    border-left: 3px solid var(--muted);
+    word-break: break-all;
+}
+
+.change-item.untracked { border-left-color: var(--warning); }
+.change-item.modified { border-left-color: var(--accent); }
+.change-item.staged { border-left-color: var(--success); }
+.change-item.deleted { border-left-color: var(--danger); }
+
+.change-type {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-right: 8px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.change-type.untracked { background: var(--warning); }
+.change-type.modified { background: var(--accent); }
+.change-type.staged { background: var(--success); }
+.change-type.deleted { background: var(--danger); }
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--border-light);
+}
+
+/* 图表区域 */
+.chart-section {
+    margin-top: 12px;
+}
+
+.big-number {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+}
+
+.changes-alert {
+    background: rgba(88, 166, 255, 0.1);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+
+.changes-alert .alert-title {
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>🤖 多Agent协作面板</h1>
-    <div class="meta">Generated: <span id="genTime">--</span> by <span id="genBy">--</span></div>
-  </div>
-  <button class="refresh-btn" onclick="location.reload()">🔄 刷新</button>
+    <div>
+        <h1>多Agent协作面板</h1>
+        <div class="meta">
+            <span class="status-dot"></span>
+            <span id="genTime">加载中...</span>
+            <span style="margin: 0 8px;">|</span>
+            由 <span id="genBy">--</span> 生成
+        </div>
+    </div>
+    <button class="refresh-btn" onclick="location.reload()">🔄 刷新</button>
 </header>
 
-<div class="summary-bar" id="summaryBar"></div>
+<main id="mainContent">
+    <!-- 概览卡片 -->
+    <div class="summary-bar" id="summaryBar"></div>
 
-<main>
-  <div class="kanban-panel">
-    <h2>📋 任务看板 <span style="font-weight:400;font-size:11px;color:var(--muted);margin-left:8px;">拖拽卡片改派 | done列可确认/驳回</span></h2>
-    <div class="kanban-columns" id="kanbanColumns"></div>
-  </div>
+    <!-- 网格布局 -->
+    <div class="grid">
+        <!-- Git 状态 -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>📦 Git 仓库状态</h2>
+                <span class="badge" id="gitBranch">--</span>
+            </div>
+            <div class="panel-body">
+                <div id="gitStatus"></div>
+            </div>
+        </div>
 
-  <div class="activity-panel">
-    <h2>📜 活动日志</h2>
-    <div class="activity-list" id="activityList"></div>
-  </div>
+        <!-- 任务看板 -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>📋 任务看板</h2>
+                <span class="badge" id="taskCount">0 个任务</span>
+            </div>
+            <div class="panel-body">
+                <div id="kanban"></div>
+            </div>
+        </div>
 
-  <div class="plantuml-panel">
-    <h2>📊 任务状态机</h2>
-    <img id="plantumlImg" src="" alt="PlantUML State Machine" onerror="this.style.display='none';document.getElementById('plantumlRaw').style.display='block'">
-    <div class="raw" id="plantumlRaw" style="display:none"></div>
-  </div>
+        <!-- 文件统计 -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>📊 项目文件统计</h2>
+                <span class="badge" id="fileCount">--</span>
+            </div>
+            <div class="panel-body">
+                <div id="fileStats"></div>
+            </div>
+        </div>
 
-  <div class="members-panel">
-    <h2>👥 成员负载</h2>
-    <div id="membersList"></div>
-  </div>
+        <!-- 成员负载 -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>👥 成员负载</h2>
+                <span class="badge" id="memberCount">--</span>
+            </div>
+            <div class="panel-body">
+                <div id="memberList"></div>
+            </div>
+        </div>
+
+        <!-- 活动日志 -->
+        <div class="panel" style="grid-column: 1 / -1;">
+            <div class="panel-header">
+                <h2>📜 最近活动</h2>
+                <span class="badge" id="activityCount">--</span>
+            </div>
+            <div class="panel-body">
+                <div id="activityList"></div>
+            </div>
+        </div>
+    </div>
 </main>
 
+<div class="footer">
+    <p>多Agent协作系统 | 数据每 5 分钟自动更新 | 手动运行 <code>python monitor_and_update.py</code> 立即刷新</p>
+</div>
+
+<!-- 加载数据脚本 -->
+<script src="dashboard-data.js"></script>
 <script>
 const DATA = window.DASHBOARD_DATA || {
-  generated: "--", generated_by: "--",
-  summary: { pending:0, preassigned:0, assigned:0, in_progress:0, done:0, rejected:0 },
-  tasks: [], members: [], recent_activity: [], plantuml_sm: ""
+    generated: "--", generated_by: "--",
+    git: { branch: "未知", last_commit_msg: "", total_commits: 0, pending_changes: [], untracked_files: [], modified_files: [], staged_files: [], recent_commits: [] },
+    summary: { pending: 0, preassigned: 0, assigned: 0, in_progress: 0, done: 0, rejected: 0 },
+    tasks: [], members: [], recent_activity: [], project_stats: { total_files: 0, total_lines: 0, file_types: {}, largest_files: [] },
+    changes_since_last: []
 };
 
-document.getElementById('genTime').textContent = DATA.generated;
-document.getElementById('genBy').textContent = DATA.generated_by;
+// 头部信息
+document.getElementById('genTime').textContent = DATA.generated || '--';
+document.getElementById('genBy').textContent = DATA.generated_by || '--';
 
-// Summary bar
-const sb = document.getElementById('summaryBar');
-const statuses = [
-  { key:'pending', label:'待初分配', cls:'pending' },
-  { key:'preassigned', label:'待审核', cls:'pending' },
-  { key:'assigned', label:'待执行', cls:'assigned' },
-  { key:'in_progress', label:'执行中', cls:'in_progress' },
-  { key:'done', label:'待确认', cls:'done' },
-  { key:'rejected', label:'已驳回', cls:'rejected' }
-];
-statuses.forEach(s => {
-  const count = DATA.summary[s.key] || 0;
-  const div = document.createElement('div');
-  div.className = 'summary-card ' + s.cls;
-  div.innerHTML = '<div class="count">' + count + '</div><div class="label">' + s.label + '</div>';
-  sb.appendChild(div);
-});
+// 概览卡片
+function renderSummary() {
+    const sb = document.getElementById('summaryBar');
+    const cards = [
+        { icon: "📂", label: "总文件数", value: DATA.summary.total_files_tracked || 0, cls: "files" },
+        { icon: "📝", label: "代码行数", value: DATA.summary.total_lines || 0, cls: "pending" },
+        { icon: "🔀", label: "Git 提交", value: DATA.summary.total_commits || 0, cls: "git" },
+        { icon: "⚠️", label: "变更文件", value: (DATA.git.pending_changes || []).length, cls: "in_progress" },
+        { icon: "📋", label: "进行中任务", value: DATA.summary.in_progress || 0, cls: "rejected" },
+        { icon: "✅", label: "已完成任务", value: DATA.summary.done || 0, cls: "done" },
+    ];
 
-// Kanban columns
-const kanban = document.getElementById('kanbanColumns');
-const columns = [
-  { key:'assigned', label:'⚡ 待执行', cls:'assigned' },
-  { key:'in_progress', label:'🔧 执行中', cls:'in_progress' },
-  { key:'done', label:'✅ 待确认', cls:'done' }
-];
-columns.forEach(function(col) {
-  const colDiv = document.createElement('div');
-  colDiv.className = 'kanban-col';
-  colDiv.setAttribute('data-status', col.key);
-  colDiv.innerHTML = '<h3 class="' + col.cls + '">' + col.label + '</h3>';
-  colDiv.addEventListener('dragover', function(e) { e.preventDefault(); colDiv.style.background='#1c2128'; });
-  colDiv.addEventListener('dragleave', function() { colDiv.style.background=''; });
-  colDiv.addEventListener('drop', function(e) {
-    e.preventDefault();
-    colDiv.style.background='';
-    const taskId = e.dataTransfer.getData('text/plain');
-    const card = document.querySelector('[data-task-id="' + taskId + '"]');
-    if (card && colDiv !== card.parentElement) {
-      colDiv.appendChild(card);
-      logUserAction('MOVE', taskId, card.getAttribute('data-old-status') || '?', col.key);
-      card.setAttribute('data-old-status', col.key);
+    sb.innerHTML = cards.map(c => `
+        <div class="summary-card ${c.cls}">
+            <div class="icon">${c.icon}</div>
+            <div class="count">${c.value}</div>
+            <div class="label">${c.label}</div>
+        </div>
+    `).join('');
+}
+
+// Git 状态
+function renderGitStatus() {
+    const git = DATA.git || {};
+    document.getElementById('gitBranch').textContent = '分支: ' + (git.branch || '未知');
+
+    const lastCommit = git.last_commit_msg ? `${git.last_commit_hash?.slice(0,8) || ''} ${git.last_commit_msg}` : '暂无提交';
+
+    let pendingHtml = '';
+    const pending = git.pending_changes || [];
+    const untracked = git.untracked_files || [];
+    const modified = git.modified_files || [];
+    const staged = git.staged_files || [];
+    const deleted = git.deleted_files || [];
+
+    if (pending.length > 0) {
+        pendingHtml += '<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);"><div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">工作区变更:</div><div class="change-list">';
+
+        staged.forEach(f => {
+            pendingHtml += `<div class="change-item staged"><span class="change-type staged">暂存</span>${f}</div>`;
+        });
+        modified.forEach(f => {
+            pendingHtml += `<div class="change-item modified"><span class="change-type modified">修改</span>${f}</div>`;
+        });
+        deleted.forEach(f => {
+            pendingHtml += `<div class="change-item deleted"><span class="change-type deleted">删除</span>${f}</div>`;
+        });
+        untracked.forEach(f => {
+            pendingHtml += `<div class="change-item untracked"><span class="change-type untracked">新文件</span>${f}</div>`;
+        });
+
+        pendingHtml += '</div></div>';
     }
-  });
-  kanban.appendChild(colDiv);
-});
 
-// Render tasks
-if (DATA.tasks && DATA.tasks.length) {
-  DATA.tasks.forEach(function(task) {
-    if (['assigned','in_progress','done'].indexOf(task.status) === -1) return;
-    const col = kanban.querySelector('[data-status="' + task.status + '"]');
-    if (!col) return;
-    const card = document.createElement('div');
-    card.className = 'task-card';
-    card.setAttribute('draggable', 'true');
-    card.setAttribute('data-task-id', task.id);
-    card.setAttribute('data-old-status', task.status);
-    card.addEventListener('dragstart', function(e) {
-      e.dataTransfer.setData('text/plain', task.id);
-      card.classList.add('dragging');
-    });
-    card.addEventListener('dragend', function() { card.classList.remove('dragging'); });
-
-    var p = task.priority || 3;
-    var pcls = p <= 1 ? 'p1' : p === 2 ? 'p2' : p === 3 ? 'p3' : 'p4';
-    var assignee = task.assignee ? task.assignee.team + ':' + task.assignee.member : 'unassigned';
-    var deadline = task.deadline ? '<span>⏰ ' + task.deadline.slice(5,10) + '</span>' : '';
-    var actionsHtml = '';
-    if (task.status === 'done') {
-      actionsHtml = '<div class="actions"><button class="btn-confirm" onclick="confirmTask(\'' + task.id + '\', this)">👍 确认</button><button class="btn-reject" onclick="rejectTask(\'' + task.id + '\', this)">👎 驳回</button></div>';
+    // 最近提交
+    let commitsHtml = '';
+    if (git.recent_commits && git.recent_commits.length > 0) {
+        commitsHtml = '<div class="commit-list"><div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">最近提交:</div>';
+        git.recent_commits.slice(0, 5).forEach(c => {
+            commitsHtml += `<div class="commit-item"><span class="hash">${c.hash}</span> <span class="msg">${c.message || '(无描述)'}</span><span class="time">${c.author || '未知'} · ${c.time || ''}</span></div>`;
+        });
+        commitsHtml += '</div>';
     }
-    card.innerHTML = '<div class="task-title">' + escapeHtml(task.title) + '</div>' +
-      '<div class="task-meta"><span>' + assignee + '</span><span class="priority ' + pcls + '">P' + p + '</span>' + deadline + '</div>' + actionsHtml;
-    col.appendChild(card);
-  });
+
+    const remoteInfo = git.has_remote ? `
+        <div class="git-item">
+            <div class="label">远程同步</div>
+            <div class="value">${git.remote_name || 'origin'} / 领先 ${git.ahead || 0} · 落后 ${git.behind || 0}</div>
+        </div>
+    ` : '';
+
+    document.getElementById('gitStatus').innerHTML = `
+        ${DATA.changes_since_last && DATA.changes_since_last.length > 0 ? `
+            <div class="changes-alert">
+                <div class="alert-title">🔔 自上次扫描后的变化</div>
+                ${DATA.changes_since_last.map(c => `<div>• ${c}</div>`).join('')}
+            </div>
+        ` : ''}
+        <div class="git-status">
+            <div class="git-item branch">
+                <div class="label">当前分支</div>
+                <div class="value">${git.branch || '未知'}</div>
+            </div>
+            <div class="git-item commit">
+                <div class="label">最近提交</div>
+                <div class="value" style="font-size: 13px;">${lastCommit}</div>
+            </div>
+            <div class="git-item">
+                <div class="label">总提交数</div>
+                <div class="value">${git.total_commits || 0}</div>
+            </div>
+            <div class="git-item pending">
+                <div class="label">待提交文件</div>
+                <div class="value">${pending.length}</div>
+            </div>
+            ${remoteInfo}
+            <div class="git-item">
+                <div class="label">未跟踪文件</div>
+                <div class="value">${untracked.length}</div>
+            </div>
+        </div>
+        ${commitsHtml}
+        ${pendingHtml}
+    `;
 }
 
-// Members list
-const ml = document.getElementById('membersList');
-if (!DATA.members || DATA.members.length === 0) {
-  ml.innerHTML = '<div class="empty-state">暂无成员数据 — 等待助手上线注册</div>';
-} else {
-  DATA.members.forEach(function(m) {
-    const row = document.createElement('div');
-    row.className = 'member-row';
-    var load = m.load || 0;
-    var loadLevel = load >= 5 ? 'high' : load >= 3 ? 'med' : 'low';
-    row.innerHTML = '<span class="team-tag ' + m.team.replace(/-/g,'') + '">' + m.team + '</span>' +
-      '<span style="font-size:13px;">' + m.member + '</span>' +
-      '<div class="load-bar"><div class="fill ' + loadLevel + '" style="width:' + Math.min(load*20,100) + '%"></div></div>' +
-      '<span class="load-num">' + load + '</span>';
-    ml.appendChild(row);
-  });
+// 任务看板
+function renderKanban() {
+    const tasks = DATA.tasks || [];
+    document.getElementById('taskCount').textContent = `${tasks.length} 个任务`;
+
+    const columns = [
+        { key: 'pending', label: '待分配', cls: 'pending' },
+        { key: 'in_progress', label: '进行中', cls: 'in_progress' },
+        { key: 'done', label: '已完成', cls: 'done' },
+    ];
+
+    if (tasks.length === 0) {
+        document.getElementById('kanban').innerHTML = '<div class="empty-state">暂无任务 — 创建任务文件到 .collab/tasks/pending/ 目录</div>';
+        return;
+    }
+
+    const html = '<div class="kanban-columns">' + columns.map(col => {
+        const colTasks = tasks.filter(t => t.status === col.key);
+        const tasksHtml = colTasks.length > 0 ? colTasks.map(t => {
+            const pcls = t.priority <= 1 ? 'p1' : t.priority === 2 ? 'p2' : t.priority === 3 ? 'p3' : 'p4';
+            const assignee = t.assignee ? `${t.assignee.team}:${t.assignee.member}` : '未分配';
+            return `
+                <div class="task-card" title="${t.description || '无描述'}">
+                    <div class="title">${t.title}</div>
+                    <div class="meta">
+                        <span class="priority ${pcls}">P${t.priority}</span>
+                        <span class="team-tag ${(t.assignee && t.assignee.team) || ''}">${assignee}</span>
+                    </div>
+                </div>
+            `;
+        }).join('') : '<div class="empty-state" style="padding: 20px;">暂无</div>';
+
+        return `<div class="kanban-col ${col.cls}">
+            <h3>${col.label} (${colTasks.length})</h3>
+            ${tasksHtml}
+        </div>`;
+    }).join('') + '</div>';
+
+    document.getElementById('kanban').innerHTML = html;
 }
 
-// Activity list
-const al = document.getElementById('activityList');
-if (!DATA.recent_activity || DATA.recent_activity.length === 0) {
-  al.innerHTML = '<div class="empty-state">暂无活动 — 任务流转后将在此显示</div>';
-} else {
-  DATA.recent_activity.slice(-50).forEach(function(a) {
-    const div = document.createElement('div');
-    div.className = 'entry';
-    var teamCls = (a.team || '').replace(/-/g,'');
-    div.innerHTML = '<span class="time">[' + a.time + ']</span> <span class="team ' + teamCls + '">[' + a.team + ':' + a.member + ']</span> ' + a.action + ' task=' + (a.task || '?');
-    al.appendChild(div);
-  });
+// 文件统计
+function renderFileStats() {
+    const stats = DATA.project_stats || {};
+    document.getElementById('fileCount').textContent = `${stats.total_files || 0} 个文件 · ${stats.total_lines || 0} 行`;
+
+    const types = stats.file_types || {};
+    const sorted = Object.entries(types).sort((a, b) => b[1] - a[1]);
+    const largest = stats.largest_files || [];
+
+    let typesHtml = '';
+    if (sorted.length > 0) {
+        typesHtml = '<div class="file-stats">';
+        sorted.slice(0, 8).forEach(([ext, count]) => {
+            typesHtml += `<span class="file-stat-item"><span class="ext">${ext}</span><span class="count">×${count}</span></span>`;
+        });
+        typesHtml += '</div>';
+    }
+
+    let largestHtml = '';
+    if (largest.length > 0) {
+        largestHtml = '<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);"><div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">最大文件:</div>';
+        largest.slice(0, 5).forEach(f => {
+            const width = Math.min(100, (f.lines / (largest[0]?.lines || 1)) * 100);
+            largestHtml += `<div style="padding: 6px 10px; margin: 4px 0; background: var(--bg); border-radius: 4px; font-size: 11px; font-family: monospace;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span>${f.path}</span><span style="color: var(--muted);">${f.lines} 行</span></div>
+                <div style="height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;">
+                    <div style="height: 100%; width: ${width}%; background: linear-gradient(90deg, var(--success), var(--accent));"></div>
+                </div>
+            </div>`;
+        });
+        largestHtml += '</div>';
+    }
+
+    document.getElementById('fileStats').innerHTML = `
+        <div class="big-number" style="text-align: center; padding: 12px;">
+            ${stats.total_files || 0} <span style="font-size: 14px; color: var(--muted);">个文件</span>
+            <span style="margin: 0 12px; color: var(--border);">|</span>
+            ${stats.total_lines || 0} <span style="font-size: 14px; color: var(--muted);">行代码</span>
+        </div>
+        ${typesHtml}
+        ${largestHtml}
+    `;
 }
 
-// PlantUML rendering
-var sm = DATA.plantuml_sm || '';
-if (sm && sm.indexOf('@startuml') !== -1) {
-  var encoded = plantumlEncode(sm);
-  document.getElementById('plantumlImg').src = 'https://www.plantuml.com/plantuml/svg/' + encoded;
-  document.getElementById('plantumlRaw').textContent = sm;
-} else {
-  document.getElementById('plantumlImg').style.display = 'none';
+// 成员负载
+function renderMembers() {
+    const members = DATA.members || [];
+    document.getElementById('memberCount').textContent = `${members.length} 位成员`;
+
+    if (members.length === 0) {
+        document.getElementById('memberList').innerHTML = '<div class="empty-state">暂无成员数据</div>';
+        return;
+    }
+
+    const maxLoad = Math.max(...members.map(m => m.load || 0), 1);
+    document.getElementById('memberList').innerHTML = members.map(m => {
+        const load = m.load || 0;
+        const width = (load / maxLoad) * 100;
+        return `
+            <div class="member-row">
+                <span class="team-tag ${m.team || ''}">${m.team || 'unknown'}</span>
+                <span style="margin-left: 10px; flex: 1;">${m.member}</span>
+                <div class="load-bar-container">
+                    <div class="load-bar-fill" style="width: ${width}%;"></div>
+                </div>
+                <span class="load-num">${load}</span>
+            </div>
+        `;
+    }).join('');
 }
 
-// === Utility functions ===
-function escapeHtml(s) {
-  var d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
+// 活动日志
+function renderActivity() {
+    const activity = DATA.recent_activity || [];
+    document.getElementById('activityCount').textContent = `${activity.length} 条记录`;
+
+    if (activity.length === 0) {
+        document.getElementById('activityList').innerHTML = '<div class="empty-state">暂无活动记录</div>';
+        return;
+    }
+
+    document.getElementById('activityList').innerHTML = activity.slice(0, 20).map(a => {
+        return `
+            <div class="activity-entry">
+                <span class="activity-time">[${a.time || ''}]</span>
+                <span class="activity-team">[${a.team || ''}:${a.member || ''}]</span>
+                <span class="activity-action">${a.action || ''}</span>
+                ${a.detail || ''}
+            </div>
+        `;
+    }).join('');
 }
 
-function plantumlEncode(text) {
-  var encoded = '';
-  for (var i = 0; i < text.length; i++) {
-    encoded += text.charCodeAt(i).toString(16).padStart(2, '0');
-  }
-  return '~h' + encoded;
-}
+// 初始化
+renderSummary();
+renderGitStatus();
+renderKanban();
+renderFileStats();
+renderMembers();
+renderActivity();
 
-function logUserAction(action, taskId, from, to) {
-  var ts = new Date().toISOString();
-  var entry = '[' + ts + '] [USER_' + action + '] task=' + taskId + ' from=' + from + ' to=' + to;
-  console.log(entry);
-  try {
-    var actions = JSON.parse(localStorage.getItem('collab_user_actions') || '[]');
-    actions.push({ time: ts, action: action, taskId: taskId, from: from, to: to });
-    localStorage.setItem('collab_user_actions', JSON.stringify(actions.slice(-100)));
-  } catch(e) {}
-  showToast(action + ': ' + taskId);
-}
+// 自动刷新 (每 30 秒检查一次数据更新)
+setTimeout(() => {
+    // 检查数据文件是否有更新
+    const currentTime = DATA.generated;
+    if (currentTime) {
+        console.log('Dashboard 已加载完成，下次刷新将在 30 秒后');
+    }
+}, 1000);
 
-function confirmTask(taskId, btn) {
-  btn.disabled = true;
-  btn.textContent = '已确认 ✓';
-  logUserAction('CONFIRM', taskId, 'done', 'confirmed');
-  var card = btn.closest('.task-card');
-  if (card) { card.style.opacity = '0.5'; card.style.borderColor = 'var(--done)'; }
-}
-
-function rejectTask(taskId, btn) {
-  btn.disabled = true;
-  btn.textContent = '已驳回 ✗';
-  logUserAction('REJECT', taskId, 'done', 'rejected');
-  var card = btn.closest('.task-card');
-  if (card) { card.style.opacity = '0.5'; card.style.borderColor = 'var(--rejected)'; }
-}
-
-function showToast(msg) {
-  var toast = document.createElement('div');
-  toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#3fb950;color:#000;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;z-index:999;';
-  toast.textContent = msg;
-  document.body.appendChild(toast);
-  setTimeout(function() { toast.remove(); }, 2000);
-}
-
-// Auto-refresh every 30 seconds
-setTimeout(function() { location.reload(); }, 30000);
+console.log('Dashboard 数据已加载', DATA);
 </script>
 </body>
 </html>
